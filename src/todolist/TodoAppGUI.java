@@ -6,6 +6,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -187,10 +188,34 @@ public class TodoAppGUI extends JFrame {
         filterAndSearchGroup.add(Box.createHorizontalStrut(6));
         filterAndSearchGroup.add(txtSearch);
         filterAndSearchGroup.add(btnSearch);
+        
 
         // Panel Kanan Toolbar: Tombol Edit, Complete, dan Delete
         JPanel actionGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         actionGroup.setOpaque(false);
+        
+        //juni
+       // Membuat menu dropdown untuk pilihan PDF dan Excel
+        JButton btnExport = new JButton("Export");
+        btnExport.setFont(new Font("segoe UI", Font.BOLD,12));
+        btnExport.setBackground(new Color(15, 188, 110));
+        btnExport.setBackground(Color.WHITE);
+        btnExport.setFocusPainted(false);
+        btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JPopupMenu exportMenu = new JPopupMenu();
+        JMenuItem itemPdf = new JMenuItem("Export List ke PDF (.pdf)");
+        JMenuItem itemExcel = new JMenuItem("Export List ke Excel (.xls)");
+        
+        itemPdf.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        itemExcel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        
+        exportMenu.add(itemPdf);
+        exportMenu.add(itemExcel);
+
+        // Tampilkan menu dropdown tepat di bawah tombol saat diklik
+        btnExport.addActionListener(e -> {
+        exportMenu.show(btnExport, 0, btnExport.getHeight());
+        });
 
         JButton btnEdit = new JButton("Edit");
         btnEdit.setFont(new Font("Segoe UI", Font.BOLD, 12));
@@ -212,7 +237,9 @@ public class TodoAppGUI extends JFrame {
         btnDelete.setForeground(Color.WHITE);
         btnDelete.setFocusPainted(false);
         btnDelete.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
+        
+        actionGroup.add(btnExport);
+        actionGroup.add(Box.createHorizontalStrut(10)); // Pemisah tipis
         actionGroup.add(btnEdit);
         actionGroup.add(btnMarkClose);
         actionGroup.add(btnDelete);
@@ -261,6 +288,8 @@ public class TodoAppGUI extends JFrame {
         cmbFilter.addActionListener(e -> handleFilter());
         btnSearch.addActionListener(e -> handleSearchTask());
         txtSearch.addActionListener(e -> handleSearchTask()); // Bisa tekan Enter langsung di kotak cari
+        itemPdf.addActionListener(e -> handleExportPDF()); //juni
+        itemExcel.addActionListener(e -> handleExportExcel());//ain
         btnEdit.addActionListener(e -> handleEditTask());
         btnMarkClose.addActionListener(e -> handleMarkAsClose());
         btnDelete.addActionListener(e -> handleDeleteTask());
@@ -464,6 +493,51 @@ public class TodoAppGUI extends JFrame {
         if (confirm == JOptionPane.YES_OPTION) {
             taskManager.deleteTask(idTask);
             handleFilter();
+        }
+    }
+    
+    //JUNI
+    private List<Task> getCurrentDisplayedTasks() {
+        String keyword = txtSearch.getText().trim();
+        if (!keyword.isEmpty()) {
+            return taskManager.searchTaskByTitle(keyword);
+        }
+        String selected = (String) cmbFilter.getSelectedItem();
+        if ("ALL".equals(selected)) {
+            return taskManager.getAllTasks();
+        }
+        return taskManager.filterByStatus(StatusTask.valueOf(selected));
+    }
+
+    private void handleExportPDF() {
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Simpan Laporan PDF");
+        fileChooser.setSelectedFile(new File("TodoList_Report.pdf"));
+
+        if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                String path = fileChooser.getSelectedFile().getAbsolutePath();
+                ExportManager.exportToPDF(getCurrentDisplayedTasks(), path);
+                JOptionPane.showMessageDialog(this, "Data berhasil di-export ke PDF!", "Export Sukses", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal export PDF: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void handleExportExcel() {
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Simpan Laporan Excel");
+        fileChooser.setSelectedFile(new File("TodoList_Report.xls"));
+
+        if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                String path = fileChooser.getSelectedFile().getAbsolutePath();
+                ExportManager.exportToExcel(getCurrentDisplayedTasks(), path);
+                JOptionPane.showMessageDialog(this, "Data berhasil di-export ke Excel!", "Export Sukses", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal export Excel: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 
