@@ -199,7 +199,7 @@ public class TodoAppGUI extends JFrame {
         JButton btnExport = new JButton("Export");
         btnExport.setFont(new Font("segoe UI", Font.BOLD,12));
         btnExport.setBackground(new Color(15, 188, 110));
-        btnExport.setBackground(Color.WHITE);
+        btnExport.setForeground(Color.WHITE);
         btnExport.setFocusPainted(false);
         btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
         JPopupMenu exportMenu = new JPopupMenu();
